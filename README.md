@@ -2,7 +2,7 @@
 
 > Immutable Grain-to-Gate Traceability on Polygon PoS
 
-**[English](#english) | [Português Brasileiro](#português-brasileiro)**
+**[English](#english) | [Português](#português)**
 
 ---
 
