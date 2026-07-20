@@ -21,14 +21,10 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 18
-          cache: npm
+          node-version: 22
 
       - run: npm ci
-        working-directory: packages/frontend
-
-      - run: npm run build
-        working-directory: packages/frontend
+      - run: npm run build --workspace=packages/frontend
 
       - uses: actions/upload-pages-artifact@v3
         with:
