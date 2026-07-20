@@ -273,7 +273,7 @@ MIT
 
 ---
 
-# Português Brasileiro
+# Português
 
 ## Visão Geral
 
