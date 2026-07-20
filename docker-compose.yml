@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: agrotrust-postgres
+    environment:
+      POSTGRES_DB: agrotrust
+      POSTGRES_USER: agrotrust
+      POSTGRES_PASSWORD: agrotrust
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./packages/backend/src/database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U agrotrust']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: agrotrust-redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hardhat:
+    build:
+      context: .
+      dockerfile: packages/contracts/Dockerfile
+    container_name: agrotrust-hardhat
+    ports:
+      - '8545:8545'
+    command: npx hardhat node --hostname 0.0.0.0
+
+  backend:
+    build:
+      context: .
+      dockerfile: packages/backend/Dockerfile
+    container_name: agrotrust-backend
+    ports:
+      - '3000:3000'
+    environment:
+      - PORT=3000
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=agrotrust
+      - DB_PASSWORD=agrotrust
+      - DB_NAME=agrotrust
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=agrotrust-secret
+      - POLYGON_RPC_URL=http://hardhat:8545
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./packages/backend:/app
+      - /app/node_modules
+
+  frontend:
+    build:
+      context: .
+      dockerfile: packages/frontend/Dockerfile
+    container_name: agrotrust-frontend
+    ports:
+      - '5173:5173'
+    environment:
+      - VITE_API_URL=http://localhost:3000/api
+    depends_on:
+      - backend
+    volumes:
+      - ./packages/frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
+  redis_data:

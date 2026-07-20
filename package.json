@@ -1,0 +1,27 @@
+{
+  "name": "agrotrust",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Rastreabilidade Imutável para Cadeia de Grãos",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:contracts": "npm run dev --workspace=packages/contracts",
+    "dev:backend": "npm run dev --workspace=packages/backend",
+    "dev:frontend": "npm run dev --workspace=packages/frontend",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "npm run lint --workspaces"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/plugin-transform-react-jsx": "^7.29.7",
+    "@babel/preset-react": "^7.29.7",
+    "@babel/types": "^7.29.7",
+    "caniuse-lite": "^1.0.30001806"
+  }
+}
